@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI SmartStore</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f6f9; }
+        .product-card img { height: 220px; object-fit: cover; }
+        /* Floating AI Chatbot Styles */
+        #chat-btn {
+            position: fixed; bottom: 25px; right: 25px; z-index: 1000;
+            border-radius: 50px; padding: 12px 20px; font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        #chat-box {
+            display: none; position: fixed; bottom: 85px; right: 25px;
+            width: 340px; height: 430px; background: white; border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2); z-index: 1000;
+            flex-direction: column; overflow: hidden;
+        }
+        #chat-messages { flex: 1; padding: 12px; overflow-y: auto; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">🛍️ AI SmartStore</a>
+            <div class="d-flex align-items-center gap-2">
+                {% if session.get('user_name') %}
+                    <span class="text-light me-2">Hi, {{ session['user_name'] }}</span>
+                    <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#addProductModal">+ Add Product</button>
+                    <a href="/logout" class="btn btn-outline-light btn-sm">Logout</a>
+                {% else %}
+                    <a href="/login" class="btn btn-outline-light btn-sm">Login</a>
+                    <a href="/register" class="btn btn-primary btn-sm">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

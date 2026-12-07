@@ -1,0 +1,7 @@
+Flask
+pymongo
+cloudinary
+google-genai
+python-dotenv
+werkzeug
+gunicorn
