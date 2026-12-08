@@ -6,7 +6,7 @@ import cloudinary
 import cloudinary.uploader
 from google import genai
 from dotenv import load_dotenv
-
+from bson.objectid import ObjectId
 # .env file se saari secret keys load karein
 load_dotenv()
 
@@ -151,7 +151,85 @@ def chat():
     except Exception as e:
         return jsonify({"reply": f"AI abhi busy hai, thodi der baad try karein. (Error: {str(e)})"})
 
+# ================= ADMIN PANEL ROUTES =================
 
+@app.route("/admin-login", methods=["GET", "POST"])
+def admin_login():
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+
+        admin_user = os.getenv("ADMIN_USERNAME", "admin")
+        admin_pass = os.getenv("ADMIN_PASSWORD", "admin123")
+
+        if username == admin_user and password == admin_pass:
+            session["is_admin"] = True
+            return redirect(url_for("admin_dashboard"))
+        else:
+            return render_template("admin_login.html", error="Galat Username ya Password!")
+
+    return render_template("admin_login.html")
+
+
+@app.route("/admin", methods=["GET", "POST"])
+def admin_dashboard():
+    if not session.get("is_admin"):
+        return redirect(url_for("admin_login"))
+
+    if request.method == "POST":
+        name = request.form.get("name")
+        price = float(request.form.get("price"))
+        category = request.form.get("category")
+        description = request.form.get("description")
+        image_file = request.files.get("image")
+
+        image_url = ""
+        if image_file and image_file.filename != "":
+            upload_result = cloudinary.uploader.upload(image_file)
+            image_url = upload_result["secure_url"]
+
+        products_col.insert_one({
+            "name": name,
+            "price": price,
+            "category": category,
+            "description": description,
+            "image_url": image_url
+        })
+        return redirect(url_for("admin_dashboard"))
+
+    all_products = list(products_col.find())
+    return render_template("admin_dashboard.html", products=all_products)
+
+
+@app.route("/admin/update-photo/<product_id>", methods=["POST"])
+def update_product_photo(product_id):
+    if not session.get("is_admin"):
+        return redirect(url_for("admin_login"))
+
+    image_file = request.files.get("image")
+    if image_file and image_file.filename != "":
+        upload_result = cloudinary.uploader.upload(image_file)
+        new_url = upload_result["secure_url"]
+        products_col.update_one(
+            {"_id": ObjectId(product_id)},
+            {"$set": {"image_url": new_url}}
+        )
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin/delete/<product_id>", methods=["POST"])
+def delete_product(product_id):
+    if not session.get("is_admin"):
+        return redirect(url_for("admin_login"))
+
+    products_col.delete_one({"_id": ObjectId(product_id)})
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin-logout")
+def admin_logout():
+    session.pop("is_admin", None)
+    return redirect(url_for("index"))
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port, debug=True)
