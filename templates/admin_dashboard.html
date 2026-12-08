@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AI SmartStore</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark px-4">
+        <span class="navbar-brand fw-bold">⚙️ AI SmartStore Admin Panel</span>
+        <div>
+            <a href="/" class="btn btn-outline-light btn-sm me-2">View Store</a>
+            <a href="/admin-logout" class="btn btn-danger btn-sm">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container my-4">
+        <!-- Naya Product Add Karne ka Form -->
+        <div class="card shadow-sm p-4 mb-4">
+            <h4 class="mb-3">➕ Add New Product</h4>
+            <form method="POST" enctype="multipart/form-data">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Product Name</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Price (₹)</label>
+                        <input type="number" name="price" class="form-control" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Category</label>
+                        <select name="category" class="form-select" required>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Fashion">Fashion</option>
+                            <option value="Home">Home</option>
+                            <option value="Beauty">Beauty</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Product Photo</label>
+                        <input type="file" name="image" accept="image/*" class="form-control" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" rows="2" class="form-control" required></textarea>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-success">Upload & Add Product</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Existing Products Manage & Photo Update -->
+        <div class="card shadow-sm p-4">
+            <h4 class="mb-3">📦 All Products ({{ products|length }})</h4>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Name & Category</th>
+                            <th>Price</th>
+                            <th>Change Photo</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in products %}
+                        <tr>
+                            <td>
+                                <img src="{{ p.image_url }}" alt="{{ p.name }}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                            </td>
+                            <td>
+                                <strong>{{ p.name }}</strong><br>
+                                <small class="text-muted">{{ p.category }}</small>
+                            </td>
+                            <td>₹{{ p.price }}</td>
+                            <td>
+                                <form action="/admin/update-photo/{{ p._id }}" method="POST" enctype="multipart/form-data" class="d-flex gap-2">
+                                    <input type="file" name="image" accept="image/*" class="form-control form-control-sm" required>
+                                    <button type="submit" class="btn btn-primary btn-sm">Upload</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form action="/admin/delete/{{ p._id }}" method="POST" onsubmit="return confirm('Delete karna hai?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
